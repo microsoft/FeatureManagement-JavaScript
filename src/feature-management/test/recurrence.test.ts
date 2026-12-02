@@ -293,6 +293,20 @@ describe("recurrence validator", () => {
             recurrence1,
             8 * 24 * 60 * 60 * 1000)
         ).to.throw(buildInvalidParameterErrorMessage("Start", START_NOT_MATCHED_ERROR_MESSAGE));
+        const recurrence2 = {
+            Pattern: {
+                Type: "Weekly",
+                DaysOfWeek: ["Sunday"]
+            },
+            Range: {
+                Type: "NoEnd"
+            }
+        };
+        expect(() => parseRecurrenceParameter(
+            new Date("2024-01-07T09:00:00Z"), // Sunday
+            new Date("2024-01-07T10:00:00Z"),
+            recurrence2)
+        ).to.not.throw();
     });
 });
 
@@ -602,6 +616,49 @@ describe("recurrence evaluator", () => {
         };
         expect(matchRecurrence(new Date("2023-09-10T16:00:00+00:00"), spec19)).to.be.true;
         expect(matchRecurrence(new Date("2023-09-10T15:59:59+00:00"), spec19)).to.be.false;
+        const spec20 = {
+            startTime: new Date("2024-01-01T09:00:00Z"), // Monday
+            duration: 2 * 24 * 60 * 60 * 1000,
+            pattern: {
+                type: RecurrencePatternType.Weekly,
+                interval: 2,
+                daysOfWeek: [DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Saturday],
+                firstDayOfWeek: DayOfWeek.Sunday
+            },
+            range: {type: RecurrenceRangeType.Numbered, numberOfOccurrences: 2},
+            timezoneOffset: 0
+        };
+        // Sun Jan 7 is within the window of Sat Jan 6, which is the 3rd occurrence
+        expect(matchRecurrence(new Date("2024-01-07T12:00:00Z"), spec20)).to.be.false;
+    });
+
+    it("should not be affected by daylight saving time of the local time zone", () => {
+        // process is not available in browser, where the test runs with the browser's time zone
+        const hasProcess = typeof process !== "undefined" && process.env !== undefined;
+        const originalTimeZone = hasProcess ? process.env.TZ : undefined;
+        if (hasProcess) {
+            process.env.TZ = "America/Los_Angeles";
+        }
+        try {
+            const spec = {
+                startTime: new Date("2024-03-01T09:00:00Z"),
+                duration: 60 * 60 * 1000,
+                pattern: {type: RecurrencePatternType.Daily, interval: 1},
+                range: {type: RecurrenceRangeType.NoEnd},
+                timezoneOffset: 0
+            };
+            // US daylight saving time starts on 2024-03-10
+            expect(matchRecurrence(new Date("2024-03-15T09:30:00Z"), spec)).to.be.true;
+            expect(matchRecurrence(new Date("2024-03-15T08:30:00Z"), spec)).to.be.false;
+        } finally {
+            if (hasProcess) {
+                if (originalTimeZone === undefined) {
+                    delete process.env.TZ;
+                } else {
+                    process.env.TZ = originalTimeZone;
+                }
+            }
+        }
     });
 });
 /* eslint-enable @typescript-eslint/no-unused-expressions */

@@ -106,7 +106,7 @@ function findPreviousWeeklyRecurrence(time: Date, recurrenceSpec: RecurrenceSpec
 
     // the current time is out of the last occurring week
     if (time > addDays(firstDayOfLatestOccurringWeek, DAYS_PER_WEEK)) {
-        numberOfOccurrences += sortDaysOfWeek.length;
+        numberOfOccurrences += sortedDaysOfWeek.length;
         // day with max offset in the last occurring week
         const previousOccurrence = addDays(firstDayOfLatestOccurringWeek, calculateWeeklyDayOffset(sortedDaysOfWeek.at(-1)!, pattern.firstDayOfWeek!));
         return {
