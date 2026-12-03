@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT license.
 
-import { DayOfWeek, DAYS_PER_WEEK } from "./model.js";
+import { DayOfWeek, DAYS_PER_WEEK, ONE_DAY_IN_MILLISECONDS } from "./model.js";
 
 /**
  * Calculates the offset in days between two given days of the week.
@@ -37,13 +37,11 @@ export function getDayOfWeek(date: Date, timezoneOffsetInMs: number): number {
 }
 
 /**
- * Adds a specified number of days to a given date.
+ * Adds a specified number of days (24 hours each) to a given date. It does not depend on the local time zone.
  * @param date The date to add days to
  * @param days The number of days to add
  * @returns The new date
  */
 export function addDays(date: Date, days: number): Date {
-    const result = new Date(date);
-    result.setDate(result.getDate() + days);
-    return result;
+    return new Date(date.getTime() + days * ONE_DAY_IN_MILLISECONDS);
 }

@@ -112,7 +112,7 @@ function parseRecurrencePattern(startTime: Date, endTime: Date, recurrenceParame
 
         // check whether "Start" is a valid first occurrence
         const alignedStartDay = getDayOfWeek(startTime, timeZoneOffset);
-        if (!daysOfWeek.find(day => day === alignedStartDay)) {
+        if (!daysOfWeek.includes(alignedStartDay)) {
             throw new Error(buildInvalidParameterErrorMessage("Start", START_NOT_MATCHED_ERROR_MESSAGE));
         }
     }
